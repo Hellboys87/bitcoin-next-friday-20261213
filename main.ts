@@ -5,10 +5,12 @@
 // higher lows after a washout to $45,621 that followed rejection near
 // the $51,087 swing high. That structure says sellers already spent
 // themselves at the low, so the path of least resistance into Friday
-// is up: each higher low traps late shorts, and their covering bids
-// meet thin pre-weekend liquidity. I do not expect a full reclaim of
-// the swing high, where trapped buyers from the last leg up will sell
-// into strength, so the call stops short of that supply shelf.
+// is up. The entry keeps exactly one causal chain: each higher low
+// traps late shorts, and their forced covering bids carry price
+// through thin Friday order books past the $48,279 high. The earlier
+// draft also invoked the $51,087 supply shelf, which read as a second
+// mechanism and a hedge against the call, so it was cut; $49,380
+// already sits below that shelf without needing to argue both ways.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,16 +18,21 @@ import { join } from "node:path";
 const FRIDAY = "Fri 18 Dec 2026";
 const PRICE_CALL = "$49,380";
 const WASHOUT_LOW = "$45,621";
-const SUPPLY_SHELF = "$51,087";
+const BREAKOUT_HIGH = "$48,279";
 
 const reason =
-  `Higher lows since the ${WASHOUT_LOW} washout force short covering ` +
-  `into thin pre-weekend liquidity, stopping short of ${SUPPLY_SHELF} supply.`;
+  `Each higher low since the ${WASHOUT_LOW} washout traps late shorts, ` +
+  `forcing covering bids through thin Friday books past ${BREAKOUT_HIGH}.`;
 
 const line = `BTC ${FRIDAY}: ${PRICE_CALL}. ${reason}`;
 
-if (line.length > 160) {
-  throw new Error(`entry line is ${line.length} chars, gate allows 160`);
+if (line.length < 1 || line.length > 160 || line.includes("\n")) {
+  throw new Error(
+    `entry must be one line of 1-160 chars, got ${line.length} chars`,
+  );
+}
+if (!line.includes(PRICE_CALL) || !line.includes(FRIDAY)) {
+  throw new Error("entry line must carry the exact price call and date");
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
